@@ -1,0 +1,199 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Checkout API",
+    "description": "Recebe e processa requisições de compra, integrando-se com o Serviço de Estoque",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos": {
+      "post": {
+        "summary": "Cria pedidos verificando disponibilidade no Serviço de Estoque",
+        "description": "Cria um pedido e valida, de forma síncrona, a disponibilidade de cada item junto ao Serviço de Estoque.",
+        "operationId": "criar_pedido_pedidos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Pedido criado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoCriadoResponse"
+                },
+                "examples": {
+                  "sucesso": {
+                    "summary": "Pedido criado",
+                    "value": {
+                      "pedido_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                      "status": "criado",
+                      "mensagem": "Pedido criado com sucesso"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Estoque insuficiente para um dos itens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstoqueInsuficienteResponse"
+                },
+                "examples": {
+                  "insuficiente": {
+                    "summary": "Estoque insuficiente",
+                    "value": {
+                      "erro": "Estoque insuficiente",
+                      "produto": "produto_A"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serviço de estoque indisponível (erro de conexão)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstoqueIndisponivelResponse"
+                },
+                "examples": {
+                  "indisponivel": {
+                    "summary": "Falha ao contatar estoque",
+                    "value": {
+                      "erro": "Serviço de estoque indisponível"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EstoqueIndisponivelResponse": {
+        "properties": {
+          "erro": {
+            "type": "string",
+            "title": "Erro"
+          }
+        },
+        "type": "object",
+        "required": [
+          "erro"
+        ],
+        "title": "EstoqueIndisponivelResponse"
+      },
+      "EstoqueInsuficienteResponse": {
+        "properties": {
+          "erro": {
+            "type": "string",
+            "title": "Erro"
+          },
+          "produto": {
+            "type": "string",
+            "title": "Produto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "erro",
+          "produto"
+        ],
+        "title": "EstoqueInsuficienteResponse"
+      },
+      "PedidoCriadoResponse": {
+        "properties": {
+          "pedido_id": {
+            "type": "string",
+            "title": "Pedido Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pedido_id",
+          "status",
+          "mensagem"
+        ],
+        "title": "PedidoCriadoResponse"
+      },
+      "PedidoItem": {
+        "properties": {
+          "produto_id": {
+            "type": "string",
+            "title": "Produto Id"
+          },
+          "quantidade": {
+            "type": "integer",
+            "title": "Quantidade"
+          }
+        },
+        "type": "object",
+        "required": [
+          "produto_id",
+          "quantidade"
+        ],
+        "title": "PedidoItem"
+      },
+      "PedidoRequest": {
+        "properties": {
+          "cliente": {
+            "type": "string",
+            "title": "Cliente"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/PedidoItem"
+            },
+            "type": "array",
+            "title": "Itens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente",
+          "itens"
+        ],
+        "title": "PedidoRequest"
+      }
+    }
+  }
+}

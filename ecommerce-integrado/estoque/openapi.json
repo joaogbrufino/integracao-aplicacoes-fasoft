@@ -1,0 +1,235 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Serviço de Estoque",
+    "description": "Gerencia a disponibilidade de produtos no estoque",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/produtos/{produto_id}/disponibilidade": {
+      "get": {
+        "summary": "Verifica disponibilidade de um produto",
+        "description": "Retorna se existe estoque suficiente para a quantidade solicitada. A validação acontece de forma determinística no estoque em memória do serviço.",
+        "operationId": "disponibilidade_produtos__produto_id__disponibilidade_get",
+        "parameters": [
+          {
+            "name": "produto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Produto Id"
+            }
+          },
+          {
+            "name": "quantidade",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Quantidade solicitada para reservar",
+              "title": "Quantidade"
+            },
+            "description": "Quantidade solicitada para reservar"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Disponibilidade verificada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisponibilidadeResponse"
+                },
+                "examples": {
+                  "disponivel": {
+                    "summary": "Estoque suficiente",
+                    "value": {
+                      "disponivel": true,
+                      "estoque_atual": 10
+                    }
+                  },
+                  "indisponivel": {
+                    "summary": "Estoque insuficiente",
+                    "value": {
+                      "disponivel": false,
+                      "estoque_atual": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Quantidade inválida",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "quantidade_invalida": {
+                    "summary": "quantidade <= 0",
+                    "value": {
+                      "detail": "quantidade deve ser > 0"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto não encontrado",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "produto_nao_encontrado": {
+                    "summary": "produto_id inexistente",
+                    "value": {
+                      "detail": "Produto não encontrado"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estoque/{sku}": {
+      "get": {
+        "summary": "Obter Estoque Legacy",
+        "operationId": "obter_estoque_legacy_estoque__sku__get",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sku"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DisponibilidadeResponse": {
+        "properties": {
+          "disponivel": {
+            "type": "boolean",
+            "title": "Disponivel"
+          },
+          "estoque_atual": {
+            "type": "integer",
+            "title": "Estoque Atual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "disponivel",
+          "estoque_atual"
+        ],
+        "title": "DisponibilidadeResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
