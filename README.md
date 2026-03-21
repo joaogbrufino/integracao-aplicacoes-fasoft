@@ -13,7 +13,7 @@
   <img alt= "Github" src="https://img.shields.io/badge/github-repo-blue?logo=github"/>
 </p>
 
-#Visão Geral
+# Visão Geral
 Este projeto é uma prova de conceito (PoC) de um sistema de e-commerce baseado em arquitetura de microsserviços. Ele simula o fluxo de criação de um pedido, onde o serviço de **Checkout** se comunica de forma síncrona com o serviço de **Estoque** para validar a disponibilidade dos produtos antes de confirmar a compra.
 
 ##  Arquitetura e Comunicação
